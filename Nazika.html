@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Назика 💖</title>
+<style>
+  :root {
+    --pink: #ff2d6e;
+    --rose: #ff8fab;
+    --cream: #ffe4ec;
+    --dark: #0b0209;
+    --wine: #3a0a1f;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: Georgia, "Times New Roman", serif;
+    background: var(--dark);
+    color: var(--cream);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  canvas#fx { position: fixed; inset: 0; pointer-events: none; z-index: 999; }
+
+  /* ---------- Вступление ---------- */
+  #intro {
+    position: fixed; inset: 0; z-index: 1000;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at center, var(--wine), var(--dark));
+    transition: opacity 1.2s ease, visibility 1.2s;
+    cursor: pointer;
+  }
+  #intro.hidden { opacity: 0; visibility: hidden; }
+  #intro p {
+    font-size: clamp(1.4rem, 6vw, 2.6rem);
+    color: var(--rose);
+    letter-spacing: 2px;
+    text-align: center;
+    padding: 0 20px;
+  }
+  #intro small { display: block; margin-top: 18px; font-size: .9rem; opacity: .6; letter-spacing: 3px; }
+  #cur { animation: blink .8s infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* ---------- Фон ---------- */
+  .bg-glow {
+    position: fixed; inset: -20%;
+    background:
+      radial-gradient(circle at 20% 30%, rgba(255,45,110,.25), transparent 40%),
+      radial-gradient(circle at 80% 70%, rgba(194,24,91,.25), transparent 40%);
+    animation: drift 14s ease-in-out infinite alternate;
+    z-index: 0; pointer-events: none;
+  }
+  @keyframes drift { to { transform: translate(4%, -3%) rotate(3deg); } }
+  .float-heart {
+    position: fixed; bottom: -40px; pointer-events: none; z-index: 0;
+    animation: rise linear forwards; opacity: .8;
+  }
+  @keyframes rise {
+    to { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+  }
+
+  section {
+    position: relative; z-index: 1; min-height: 100vh;
+    padding: 80px 20px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+
+  /* Появление при прокрутке */
+  .reveal { opacity: 0; transform: translateY(40px) scale(.98); transition: opacity 1s ease, transform 1s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+
+  /* ---------- Hero: сердце с текстом по центру ---------- */
+  .hero-heart {
+    position: relative;
+    width: min(80vw, 380px); height: min(80vw, 380px);
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .hero-heart svg {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    filter: drop-shadow(0 0 40px rgba(255,45,110,.9));
+    animation: beat 1.6s ease-in-out infinite;
+  }
+  @keyframes beat {
+    0%, 100% { transform: scale(1); }
+    15% { transform: scale(1.1); }
+    30% { transform: scale(1); }
+    45% { transform: scale(1.06); }
+  }
+  .hero-heart .txt {
+    position: absolute; inset: 0; z-index: 2;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center; color: #fff;
+    font-style: italic; font-size: clamp(1.5rem, 6vw, 2.6rem);
+    line-height: 1.15; text-shadow: 0 0 14px var(--pink);
+    padding: 0 22% 8%; /* небольшой сдвиг вверх, чтобы текст был по центру фигуры */
+  }
+
+  .title {
+    margin-top: 28px; text-align: center;
+    font-size: clamp(2.4rem, 10vw, 5rem);
+    font-style: italic;
+    text-shadow: 0 0 25px rgba(255,45,110,.7);
+    background: linear-gradient(90deg, #ffb3c7, var(--pink), #ffb3c7);
+    background-size: 200% auto;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: shine 4s linear infinite;
+  }
+  @keyframes shine { to { background-position: 200% center; } }
+  .subtitle { margin-top: 12px; font-style: italic; opacity: .85; max-width: 480px; line-height: 1.6; text-align: center; }
+  .scroll-hint { margin-top: 40px; font-size: .85rem; letter-spacing: 3px; opacity: .6; animation: bob 2s infinite; }
+  @keyframes bob { 50% { transform: translateY(8px); } }
+
+  h2 {
+    font-size: clamp(1.8rem, 6vw, 3rem); font-style: italic;
+    color: var(--rose); text-align: center; margin-bottom: 36px;
+    text-shadow: 0 0 18px rgba(255,45,110,.5);
+  }
+
+  /* ---------- Галерея ---------- */
+  .gallery {
+    display: grid; gap: 22px; width: min(100%, 900px);
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+  .photo {
+    position: relative; border-radius: 22px; overflow: hidden;
+    aspect-ratio: 3 / 4; cursor: pointer;
+    background: linear-gradient(135deg, var(--wine), #6b1338);
+    box-shadow: 0 15px 40px rgba(0,0,0,.6), 0 0 30px rgba(255,45,110,.25);
+    transition: transform .15s ease-out;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .photo img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s ease; }
+  .photo:hover img { transform: scale(1.08); }
+  .photo .cap {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 16px 14px;
+    background: linear-gradient(transparent, rgba(0,0,0,.85));
+    font-style: italic; opacity: 0; transform: translateY(10px);
+    transition: .4s;
+  }
+  .photo:hover .cap, .photo.active .cap { opacity: 1; transform: none; }
+  .photo.reveal { transition: opacity 1s ease, transform .15s ease-out; }
+
+  /* Лайтбокс */
+  #lightbox {
+    position: fixed; inset: 0; z-index: 900;
+    background: rgba(11,2,9,.94);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; visibility: hidden; transition: .4s;
+    padding: 20px;
+  }
+  #lightbox.open { opacity: 1; visibility: visible; }
+  #lightbox img {
+    max-width: 100%; max-height: 85vh; border-radius: 18px;
+    box-shadow: 0 0 60px rgba(255,45,110,.5);
+    transform: scale(.9); transition: transform .4s;
+  }
+  #lightbox.open img { transform: scale(1); }
+  #lightbox .close {
+    position: absolute; top: 18px; right: 22px;
+    background: none; border: none; color: #fff; font-size: 2.2rem; cursor: pointer;
+  }
+
+  /* ---------- Причины ---------- */
+  .reason-card {
+    width: min(92vw, 560px); min-height: 230px;
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,143,171,.35);
+    border-radius: 26px; padding: 36px 26px;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 0 50px rgba(255,45,110,.2);
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    cursor: pointer; user-select: none;
+    transition: transform .3s;
+  }
+  .reason-card:active { transform: scale(.97); }
+  .reason-card .num { font-size: .8rem; letter-spacing: 3px; color: var(--rose); text-transform: uppercase; }
+  #reasonText {
+    margin-top: 16px; font-size: clamp(1.2rem, 4.5vw, 1.7rem);
+    line-height: 1.5; transition: opacity .4s, transform .4s;
+  }
+  .hint { margin-top: 18px; font-size: .85rem; opacity: .6; text-align: center; }
+
+  /* ---------- Финал ---------- */
+  .final-btn {
+    margin-top: 10px; padding: 18px 44px; font-size: 1.2rem; font-family: inherit;
+    color: #fff; border: none; border-radius: 60px; cursor: pointer;
+    background: linear-gradient(135deg, var(--pink), #c2185b);
+    box-shadow: 0 10px 35px rgba(255,45,110,.55);
+    transition: transform .2s;
+    animation: pulse 2s infinite;
+  }
+  .final-btn:active { transform: scale(.95); }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 10px 35px rgba(255,45,110,.55); }
+    50% { box-shadow: 0 10px 60px rgba(255,45,110,.9); }
+  }
+  #finalMsg {
+    margin-top: 30px; max-width: 520px; line-height: 1.7; text-align: center;
+    font-style: italic; font-size: clamp(1.05rem, 4vw, 1.3rem);
+    opacity: 0; transition: opacity 1.5s;
+  }
+  #finalMsg.show { opacity: 1; }
+
+  footer { padding: 30px; opacity: .5; font-size: .85rem; text-align: center; z-index: 1; position: relative; }
+
+  @media (max-width: 480px) {
+    section { padding: 60px 16px; }
+    .gallery { grid-template-columns: 1fr 1fr; gap: 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .reveal { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="fx"></canvas>
+<div class="bg-glow"></div>
+
+<!-- Вступление -->
+<div id="intro">
+  <p><span id="typed"></span><span id="cur">|</span><small>нажми, чтобы начать</small></p>
+</div>
+
+<!-- Hero -->
+<section id="top">
+  <div class="hero-heart" id="bigHeart">
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="hg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#ff7aa0"/>
+          <stop offset="50%" stop-color="#ff2d6e"/>
+          <stop offset="100%" stop-color="#8b0a3c"/>
+        </linearGradient>
+      </defs>
+      <path d="M50 88 C20 65 5 45 5 30 C5 15 17 5 30 5 C40 5 47 12 50 20 C53 12 60 5 70 5 C83 5 95 15 95 30 C95 45 80 65 50 88 Z" fill="url(#hg)"/>
+    </svg>
+    <div class="txt">я люблю тебя<br>назика</div>
+  </div>
+  <h1 class="title">Назика</h1>
+  <p class="subtitle">Это всё для тебя. Каждое фото, каждое слово здесь.</p>
+  <p class="scroll-hint">ПРОКРУТИ ВНИЗ ↓</p>
+</section>
+
+<!-- Галерея -->
+<section>
+  <h2 class="reveal">Ты в моих лучших кадрах</h2>
+  <div class="gallery">
+    <div class="photo reveal" data-src="photo1.jpg" data-cap="Выпускница, которой я горжусь 🎓">
+      <img src="photo1.jpg" alt="" onerror="this.style.display='none'">
+      <div class="cap">Выпускница, которой я горжусь 🎓</div>
+    </div>
+    <div class="photo reveal" data-src="photo2.jpg" data-cap="Ты, и ничего лишнего ✨">
+      <img src="photo2.jpg" alt="" onerror="this.style.display='none'">
+      <div class="cap">Ты, и ничего лишнего ✨</div>
+    </div>
+    <div class="photo reveal" data-src="photo3.jpg" data-cap="Твоя невероятная красота😌">
+      <img src="photo3.jpg" alt="" onerror="this.style.display='none'">
+      <div class="cap">Твоя невероятная красота 😌</div>
+    </div>
+    <div class="photo reveal" data-src="photo4.jpg" data-cap="Закат, и ты на его фоне 🌅">
+      <img src="photo4.jpg" alt="" onerror="this.style.display='none'">
+      <div class="cap">Закат, и ты на его фоне 🌅</div>
+    </div>
+    <div class="photo reveal" data-src="photo5.jpg" data-cap="Мы вдвоём 💕">
+      <img src="photo5.jpg" alt="" onerror="this.style.display='none'">
+      <div class="cap">Мы вдвоём 💕</div>
+    </div>
+    <div class="photo reveal" data-src="photo6.jpg" data-cap="Самый милая девушка">
+      <img src="photo6.jpg" alt="" onerror="this.style.display='none'">
+      <div class="cap">Самая милая девушка❤️</div>
+    </div>
+  </div>
+</section>
+
+<!-- Причины -->
+<section>
+  <h2 class="reveal">Почему я тебя люблю</h2>
+  <div class="reason-card reveal" id="reasonCard">
+    <div class="num" id="counter"></div>
+  </div>
+    <p id="reasonText"></p>
+  <p class="hint reveal">нажми на карточку, чтобы увидеть следующую</p>
+</section>
+
+<!-- Финал -->
+<section>
+  <h2 class="reveal">И самое главное</h2>
+  <button class="final-btn reveal" id="finalBtn">Нажми на меня 💖</button>
+  <p id="finalMsg">Я люблю тебя, назика. Сегодня, завтра и каждый день после.</p>
+</section>
+
+<footer>сделано с любовью 💕</footer>
+
+<!-- Лайтбокс -->
+<div id="lightbox">
+  <button class="close" id="closeBox" aria-label="Закрыть">×</button>
+  <img id="lbImg" src="" alt="">
+</div>
+
+<script>
+  /* ====== Причины: добавляй или меняй строки здесь ====== */
+  const reasons = [
+    "За твою улыбку, от которой у меня всё внутри тает",
+    "За то, что ты поддерживаешь",
+    "За твои глаза, в которых я могу утонуть",
+    "За то, что ты всегда рядом, когда мне плохо",
+    "За твою доброту ко всем вокруг",
+    "За то, как ты мило злишься и становишься ещё красивее",
+    "За твои объятия, в которых я дома",
+    "За то, что ты понимаешь меня без слов",
+    "За твой голос, который меня успокаивает",
+    "За то, что ты такая настоящая",
+    "За то, как ты меня понимаешь",
+    "За твои маленькие привычки, которые я обожаю",
+    "За то, что ты поддерживаешь мои самые безумные мечты",
+    "За твою смелость и силу",
+    "За то, что с тобой даже обычный вторник становится праздником",
+    "За то, как ты заботишься о близких",
+    "За твой запах, который я узнаю из тысячи",
+    "За то, что ты делаешь меня лучше",
+    "За твою искренность",
+    "За то, как ты радуешься сладостям",
+    "За то, что ты моя лучшая подруга и моя девушка одновременно",
+    "За твои руки, такие тёплые",
+    "За то, что ты всегда выслушаешь, даже когда я говорю глупости",
+    "За то, как ты танцуешь, не стесняясь никого вокруг",
+    "За твой взгляд, которым ты меня ловишь",
+    "За твоё упрямство, которое я тоже люблю",
+    "За то, как ты поёшь",
+    "За то, что ты никогда не сдаёшься",
+    "За твою нежность в мелочах",
+    "За то, что рядом с тобой я чувствую себя дома",
+    "За твои красивые и самые тёплые глаза",
+    "За то, что ты заставляешь меня улыбаться в самые тяжёлые дни",
+    "За то, что ты красивая и внутри, и снаружи",
+    "За твою честность, даже когда это непросто",
+    "За то, как ты обнимаешь, будто никогда не отпустишь",
+    "За то, что ты знаешь, как меня рассмешить",
+    "За то, как ты гордишься мной",
+    "За то, что ты помнишь важные для меня мелочи",
+    "За твою тишину, в которой так спокойно",
+    "За то, как ты смотришь на звёзды и мечтаешь",
+    "За то, как ты краснеешь, когда я делаю комплимент",
+    "За то, что ты не боишься быть собой",
+    "За то, что ты моё самое любимое место на земле",
+    "За то, как ты радуешься моим успехам",
+    "За то, что ты заботишься о моём здоровье",
+    "За то, как ты сияешь, когда входишь в комнату",
+    "За то, что ты моя опора",
+    "За то, как ты подбираешь слова, когда говоришь о важном",
+    "За то, что рядом с тобой я становлюсь спокойнее",
+    "За твои планы, в которых есть место для нас",
+    "За то, как ты любишь всё красивое",
+    "За то, что ты умеешь извиняться и признавать ошибки",
+    "За твоё терпение со мной",
+    "За то, как ты слушаешь музыку и подпеваешь",
+    "За то, что ты дарила мне подарки",
+    "За то, как ты называешь меня по имени, и мне это нравится",
+    "За то, что с тобой каждый день хочется жить",
+    "За то, что ты всегда на моей стороне",
+    "За то, как ты становишься нежной, когда устала",
+    "За твои долгие разговоры до самого утра",
+    "За то, что ты помогаешь мне быть лучше",
+    "За то, что ты вдохновляешь меня",
+    "За то, что ты моё сердце",
+    "За то, что ты есть",
+    "За всё. За каждый день. За каждую минуту с тобой ❤️"
+  ];
+  const uniqueReasons = [...new Set(reasons.map(r => r.trim()))];
+
+  /* ====== Вступление с печатью текста ====== */
+  const introText = "Для тебя, Назика<3...";
+  const typed = document.getElementById("typed");
+  const intro = document.getElementById("intro");
+  let ti = 0, typing = true;
+
+  function typeWriter() {
+    if (!typing) return;
+    if (ti < introText.length) {
+      typed.textContent += introText[ti++];
+      setTimeout(typeWriter, 110);
+    }
+  }
+  typeWriter();
+
+  function closeIntro() {
+    if (intro.classList.contains("hidden")) return;
+    typing = false;
+    typed.textContent = introText;
+    intro.classList.add("hidden");
+    burst(innerWidth / 2, innerHeight / 2, 60);
+  }
+  intro.addEventListener("click", closeIntro);
+  setTimeout(closeIntro, 4500);
+
+  /* ====== Частицы: сердечки и искры на canvas ====== */
+  const canvas = document.getElementById("fx");
+  const ctx = canvas.getContext("2d");
+  let particles = [];
+  function resize() { canvas.width = innerWidth; canvas.height = innerHeight; }
+  resize();
+  addEventListener("resize", resize);
+
+  function burst(x, y, n = 40) {
+    const colors = ["#ff2d6e", "#ff8fab", "#ffb3c7", "#ffffff", "#c2185b"];
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const s = 2 + Math.random() * 7;
+      particles.push({
+        x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 3,
+        life: 1, size: 4 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        heart: Math.random() < 0.5
+      });
+    }
+  }
+  function drawHeart(x, y, s) {
+    ctx.beginPath();
+    ctx.moveTo(x, y + s / 4);
+    ctx.bezierCurveTo(x, y, x - s / 2, y, x - s / 2, y + s / 4);
+    ctx.bezierCurveTo(x - s / 2, y + s / 2, x, y + s * 0.75, x, y + s);
+    ctx.bezierCurveTo(x, y + s * 0.75, x + s / 2, y + s / 2, x + s / 2, y + s / 4);
+    ctx.bezierCurveTo(x + s / 2, y, x, y, x, y + s / 4);
+    ctx.fill();
+  }
+  function loop() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles = particles.filter(p => p.life > 0);
+    for (const p of particles) {
+      p.vy += 0.15; p.x += p.vx; p.y += p.vy;
+      p.vx *= 0.99; p.life -= 0.012;
+      ctx.globalAlpha = Math.max(p.life, 0);
+      ctx.fillStyle = p.color;
+      if (p.heart) drawHeart(p.x, p.y, p.size * 2);
+      else { ctx.beginPath(); ctx.arc(p.x, p.y, p.size / 2, 0, Math.PI * 2); ctx.fill(); }
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(loop);
+  }
+  loop();
+
+  /* ====== Плавающие сердечки на фоне ====== */
+  const floatSymbols = ["💖", "💗", "💕", "✨", "🌸", "💞"];
+  setInterval(() => {
+    const el = document.createElement("span");
+    el.className = "float-heart";
+    el.textContent = floatSymbols[Math.floor(Math.random() * floatSymbols.length)];
+    el.style.left = Math.random() * 100 + "vw";
+    el.style.fontSize = (14 + Math.random() * 22) + "px";
+    const d = 7 + Math.random() * 6;
+    el.style.animationDuration = d + "s";
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), d * 1000);
+  }, 600);
+
+  /* ====== Большое сердце: клик = взрыв ====== */
+  document.getElementById("bigHeart").addEventListener("click", e => {
+    burst(e.clientX, e.clientY, 50);
+  });
+
+  /* ====== Появление при прокрутке ====== */
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => { if (en.isIntersecting) en.target.classList.add("in"); });
+  }, { threshold: 0.2 });
+  document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+
+  /* ====== 3D-наклон фото за мышкой (только на компьютере) ====== */
+  if (matchMedia("(hover: hover)").matches) {
+    document.querySelectorAll(".photo").forEach(card => {
+      card.addEventListener("mousemove", e => {
+        const r = card.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        card.style.transform = `perspective(700px) rotateY(${x * 14}deg) rotateX(${-y * 14}deg) scale(1.03)`;
+      });
+      card.addEventListener("mouseleave", () => { card.style.transform = ""; });
+    });
+  }
+
+  /* ====== Лайтбокс ====== */
+  const lb = document.getElementById("lightbox");
+  const lbImg = document.getElementById("lbImg");
+  document.querySelectorAll(".photo").forEach(card => {
+    card.addEventListener("click", () => {
+      document.querySelectorAll(".photo").forEach(c => c.classList.remove("active"));
+      card.classList.add("active");
+      lbImg.src = card.dataset.src;
+      lb.classList.add("open");
+      burst(innerWidth / 2, innerHeight / 2, 20);
+    });
+  });
+  function closeLb() { lb.classList.remove("open"); }
+  document.getElementById("closeBox").addEventListener("click", closeLb);
+  lb.addEventListener("click", e => { if (e.target === lb) closeLb(); });
+
+  /* ====== Причины: карточка переключается по клику ====== */
+  let rc = 0;
+  const reasonText = document.getElementById("reasonText");
+  const counter = document.getElementById("counter");
+  function showReason(i) {
+    rc = (i + uniqueReasons.length) % uniqueReasons.length;
+    reasonText.style.opacity = 0;
+    reasonText.style.transform = "translateY(10px)";
+    setTimeout(() => {
+      reasonText.textContent = uniqueReasons[rc];
+      counter.textContent = `Причина ${rc + 1} из ${uniqueReasons.length}`;
+      reasonText.style.opacity = 1;
+      reasonText.style.transform = "none";
+    }, 300);
+  }
+  showReason(0);
+  document.getElementById("reasonCard").addEventListener("click", e => {
+    showReason(rc + 1);
+    burst(e.clientX, e.clientY, 12);
+  });
+
+  /* ====== Финал: сюрприз ====== */
+  const finalBtn = document.getElementById("finalBtn");
+  const finalMsg = document.getElementById("finalMsg");
+  finalBtn.addEventListener("click", () => {
+    finalMsg.classList.add("show");
+    finalBtn.textContent = "Я тебя люблю 💕";
+    for (let k = 0; k < 4; k++) {
+      setTimeout(() => burst(
+        Math.random() * innerWidth, Math.random() * innerHeight * 0.6, 40
+      ), k * 300);
+    }
+  });
+</script>
+</body>
+</html>

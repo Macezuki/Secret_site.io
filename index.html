@@ -45,13 +45,26 @@
     0% { transform: translate(0, 0) rotate(0deg); }
     100% { transform: translate(4%, -4%) rotate(6deg); }
   }
+
+  /* Тёплое дыхание фона: мягкий розовый ореол, пульсирует */
+  .breath {
+    position: fixed; left: 50%; top: 40%; width: 140vmax; height: 140vmax;
+    transform: translate(-50%, -50%); z-index: 0; pointer-events: none;
+    background: radial-gradient(circle, rgba(255,45,110,.18) 0%, rgba(255,45,110,.06) 35%, transparent 65%);
+    animation: breathe 6s ease-in-out infinite alternate;
+    will-change: transform, opacity;
+  }
+  @keyframes breathe {
+    0% { opacity: .45; transform: translate(-50%, -50%) scale(.92); }
+    100% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
+  }
+
   .cursor-glow {
     position: fixed; left: 0; top: 0; width: 320px; height: 320px; margin: -160px 0 0 -160px;
     border-radius: 50%; pointer-events: none; z-index: 2;
     background: radial-gradient(circle, rgba(255,45,110,.22), transparent 60%);
     mix-blend-mode: screen;
   }
-  @media (hover: none) { .cursor-glow { display: none; } }
 
   /* След из сердечек за курсором (только компьютер) */
   .trail {
@@ -77,7 +90,6 @@
     right: 0; border-left: 1px solid rgba(255,179,199,.12);
     background: linear-gradient(270deg, rgba(255,45,110,.12), rgba(255,45,110,.02) 70%, transparent);
   }
-  /* Светящийся луч, который ползёт вниз */
   .side .beam {
     position: absolute; top: 0; bottom: 0; width: 2px; left: 50%; transform: translateX(-50%);
     background: linear-gradient(180deg, transparent, var(--pink), var(--blush), var(--pink), transparent);
@@ -87,7 +99,6 @@
     animation: beamMove 6s linear infinite;
   }
   @keyframes beamMove { to { background-position: 0 -300%; } }
-  /* Полупрозрачные метки-«таблетки» вдоль полосы */
   .side .tag {
     position: absolute; left: 50%; transform: translateX(-50%);
     width: 40px; height: 40px; border-radius: 50%;
@@ -99,7 +110,6 @@
   .side .tag:nth-of-type(2) { animation-delay: 1.3s; }
   .side .tag:nth-of-type(3) { animation-delay: 2.6s; }
   @keyframes floaty { 50% { transform: translate(-50%, -8px); } }
-  /* Сердечки, поднимающиеся из JS */
   .side .rise {
     position: absolute; bottom: -30px; font-size: 16px; opacity: 0;
     filter: drop-shadow(0 0 6px rgba(255,45,110,.9));
@@ -123,9 +133,8 @@
   #musicBtn {
     position: fixed; top: 16px; right: 16px; z-index: 950;
     width: 50px; height: 50px; border-radius: 50%;
-    border: 1px solid var(--glass-border); background: rgba(20,4,14,.6);
+    border: 1px solid var(--glass-border); background: rgba(20,4,14,.85);
     color: var(--cream); font-size: 1.3rem; cursor: pointer;
-    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
     transition: transform .2s, background .2s;
     -webkit-tap-highlight-color: transparent;
   }
@@ -137,10 +146,10 @@
     position: fixed; inset: 0; z-index: 1000;
     display: flex; align-items: center; justify-content: center;
     background: radial-gradient(circle at center, var(--wine), var(--dark));
-    transition: opacity 1.4s ease, visibility 1.4s, filter 1.4s;
+    transition: opacity 1.4s ease, visibility 1.4s;
     cursor: pointer;
   }
-  #intro.hidden { opacity: 0; visibility: hidden; filter: blur(12px); }
+  #intro.hidden { opacity: 0; visibility: hidden; }
   #intro p {
     font-family: "Marck Script", cursive;
     font-size: clamp(2rem, 7vw, 3.4rem);
@@ -183,6 +192,21 @@
     0% { transform: translate(-50%, -50%) scale(.7); opacity: .9; }
     100% { transform: translate(-50%, -50%) scale(1.8); opacity: 0; }
   }
+  /* Вращающийся ободок вокруг сердца */
+  .ring {
+    position: absolute; left: 50%; top: 50%; width: 112%; height: 112%;
+    transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
+    border: 1px dashed rgba(255,179,199,.55);
+    box-shadow: 0 0 18px rgba(255,45,110,.25), inset 0 0 18px rgba(255,45,110,.15);
+    animation: spin 24s linear infinite;
+  }
+  .ring::after {
+    content: ""; position: absolute; top: -4px; left: 50%; width: 8px; height: 8px;
+    margin-left: -4px; border-radius: 50%; background: var(--blush);
+    box-shadow: 0 0 12px var(--pink), 0 0 24px var(--pink);
+  }
+  @keyframes spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+
   .hero-heart {
     position: absolute; inset: 0; cursor: pointer;
     -webkit-tap-highlight-color: transparent;
@@ -208,6 +232,7 @@
     padding: 0 22% 8%;
   }
 
+  /* Заголовок: буквы появляются по одной */
   .title {
     margin-top: 34px; text-align: center; font-weight: normal;
     font-family: "Pacifico", cursive;
@@ -217,6 +242,13 @@
     -webkit-background-clip: text; background-clip: text; color: transparent;
     filter: drop-shadow(0 0 22px rgba(255,45,110,.55));
     animation: shine 5s linear infinite;
+  }
+  .title .ltr {
+    display: inline-block; opacity: 0; transform: translateY(24px) scale(.8);
+    animation: letterIn .7s cubic-bezier(.2,.8,.2,1) forwards;
+  }
+  @keyframes letterIn {
+    to { opacity: 1; transform: none; }
   }
   @keyframes shine { to { background-position: 300% center; } }
   .subtitle {
@@ -252,12 +284,27 @@
     border-radius: 6px;
     box-shadow: 0 18px 40px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.04);
     transform: rotate(var(--r, 0deg));
-    transition: transform .4s cubic-bezier(.2,.7,.2,1), box-shadow .4s;
+    transition: transform .4s cubic-bezier(.2,.7,.2,1), box-shadow .4s, outline-color .4s;
+    outline: 2px solid transparent; outline-offset: 5px;
     -webkit-tap-highlight-color: transparent;
   }
   .photo:nth-child(odd) { --r: -2.2deg; }
   .photo:nth-child(even) { --r: 1.8deg; }
-  .photo:hover, .photo.active { box-shadow: 0 26px 60px rgba(255,45,110,.35); }
+  /* Розовая рамка и плавающее сердечко при наведении или касании */
+  .photo:hover, .photo.active, .photo:active {
+    box-shadow: 0 26px 60px rgba(255,45,110,.35);
+    outline-color: rgba(255,45,110,.7);
+  }
+  .photo::after {
+    content: "💗"; position: absolute; top: -14px; right: -12px;
+    font-size: 26px; opacity: 0; transform: scale(.4) rotate(-20deg);
+    transition: opacity .4s, transform .5s cubic-bezier(.2,.9,.3,1.4);
+    filter: drop-shadow(0 0 8px rgba(255,45,110,.9));
+    pointer-events: none;
+  }
+  .photo:hover::after, .photo.active::after, .photo:active::after {
+    opacity: 1; transform: scale(1) rotate(0deg);
+  }
   .photo .frame {
     position: relative; aspect-ratio: 4 / 5; overflow: hidden;
     background: linear-gradient(135deg, var(--wine), #6b1338);
@@ -275,7 +322,7 @@
 
   #lightbox {
     position: fixed; inset: 0; z-index: 900;
-    background: rgba(11,2,9,.95); backdrop-filter: blur(6px);
+    background: rgba(11,2,9,.95); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
     display: flex; align-items: center; justify-content: center;
     opacity: 0; visibility: hidden; transition: opacity .4s, visibility .4s;
     padding: 20px;
@@ -318,15 +365,33 @@
     font-size: clamp(1.6rem, 5.4vw, 2.3rem); line-height: 1.25;
     transition: opacity .45s, transform .45s, filter .45s;
   }
+
+  /* Полоса прогресса с сердечком, который едет по ней */
   .progress {
-    margin-top: 26px; width: 100%; height: 3px; border-radius: 3px;
+    position: relative; margin-top: 26px; width: 100%; height: 3px;
+  }
+  .progress .track {
+    position: absolute; inset: 0; border-radius: 3px;
     background: rgba(255,255,255,.1); overflow: hidden;
   }
-  .progress span {
+  .progress .track span {
     display: block; height: 100%; width: 0;
     background: linear-gradient(90deg, var(--pink), var(--blush));
+    box-shadow: 0 0 10px var(--pink);
     transition: width .5s ease;
   }
+  .progress .ride {
+    position: absolute; top: -11px; left: 0; font-size: 16px;
+    transform: translateX(-50%);
+    transition: left .5s ease;
+    filter: drop-shadow(0 0 6px rgba(255,45,110,.9));
+    animation: ridePulse 1.6s ease-in-out infinite;
+  }
+  @keyframes ridePulse {
+    0%, 100% { transform: translateX(-50%) scale(1); }
+    50% { transform: translateX(-50%) scale(1.2); }
+  }
+
   .reason-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; gap: 12px; }
   .round-btn {
     width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--glass-border);
@@ -376,6 +441,26 @@
     position: relative; z-index: 3;
   }
 
+  /* ---------- Телефоны: без тяжёлых эффектов ---------- */
+  @media (hover: none) {
+    .aurora { display: none; }
+    .side { display: none; }
+    .reason-card, #lightbox, .round-btn, #musicBtn { backdrop-filter: none; -webkit-backdrop-filter: none; }
+    .reason-card { background: rgba(40,8,24,.9); }
+    .round-btn { background: rgba(60,12,34,.9); }
+    #musicBtn { background: rgba(20,4,14,.9); }
+    #lightbox { background: rgba(11,2,9,.97); }
+    .hero-heart svg { filter: none; }
+    .title { filter: none; }
+    .ring { box-shadow: none; }
+    .reveal { filter: none; transition: opacity .8s ease, transform .8s ease; }
+    .reveal.in { filter: none; }
+    #reasonText { transition: opacity .3s, transform .3s; }
+    .photo { transition: transform .3s; }
+    .photo img { transition: none; }
+    .breath { animation-duration: 9s; }
+  }
+
   @media (max-width: 480px) {
     section { padding: 70px 16px; }
     .gallery { grid-template-columns: 1fr 1fr; gap: 26px 16px; }
@@ -384,12 +469,14 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
     .reveal { opacity: 1; transform: none; filter: none; }
+    .title .ltr { opacity: 1; transform: none; }
   }
 </style>
 </head>
 <body>
 
 <canvas id="fx"></canvas>
+<div class="breath"></div>
 <div class="aurora"></div>
 <div class="cursor-glow" id="glow"></div>
 
@@ -425,6 +512,7 @@
 <section class="hero" id="top">
   <div class="hero-stage" id="heroStage">
     <div class="halo"></div><div class="halo"></div><div class="halo"></div>
+    <div class="ring"></div>
     <div class="hero-heart" id="bigHeart">
       <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
         <defs>
@@ -434,12 +522,12 @@
             <stop offset="100%" stop-color="#7a0834"/>
           </linearGradient>
         </defs>
-        <path d="M50 88 C20 65 5 45 5 30 C5 15 17 5 30 5 C40 5 47 12 50 20 C53 12 60 5 70 5 C83 5 95 15 95 30 C95 45 80 65 50 88 Z" fill="url(#hg)"/>
+        <path d="M50 88 C20 65 5 45 5 30 C5 15 17 5 30 5 C40 5 47 12 50 20 C53 12 60 5 70 5 C83 5 95 15 95 30 C95 45 80 65 50 88 Z" fill="url(#hg)" stroke="rgba(255,220,230,.55)" stroke-width="1.2"/>
       </svg>
-      <div class="txt">я люблю тебя<br>Назика</div>
+      <div class="txt">я люблю тебя<br>назика</div>
     </div>
   </div>
-  <h1 class="title">Назика</h1>
+  <h1 class="title" id="title">Назика</h1>
   <p class="subtitle" id="heroSub"></p>
   <p class="scroll-hint">ПРОКРУТИ ВНИЗ ↓</p>
 </section>
@@ -459,7 +547,7 @@
     </div>
     <div class="photo reveal" data-src="photo3.jpg">
       <div class="frame"><img src="photo3.jpg" alt="" onerror="this.style.display='none'"></div>
-      <div class="cap">Моя самая яркая звезда 😌</div>
+      <div class="cap">Этот взгляд в сторону 😌</div>
     </div>
     <div class="photo reveal" data-src="photo4.jpg">
       <div class="frame"><img src="photo4.jpg" alt="" onerror="this.style.display='none'"></div>
@@ -471,15 +559,15 @@
     </div>
     <div class="photo reveal" data-src="photo6.jpg">
       <div class="frame"><img src="photo6.jpg" alt="" onerror="this.style.display='none'"></div>
-      <div class="cap">Самая милая ❤️</div>
+      <div class="cap">Самый милый поросёнок 🐷</div>
     </div>
     <div class="photo reveal" data-src="photo7.jpg">
       <div class="frame"><img src="photo7.jpg" alt="" onerror="this.style.display='none'"></div>
-      <div class="cap">Невероятный взгляд 💖</div>
+      <div class="cap">Ещё один наш кадр 💖</div>
     </div>
     <div class="photo reveal" data-src="photo8.jpg">
       <div class="frame"><img src="photo8.jpg" alt="" onerror="this.style.display='none'"></div>
-      <div class="cap">Очаровательная улыбка 🌷</div>
+      <div class="cap">И этот тоже мой любимый 🌷</div>
     </div>
   </div>
 </section>
@@ -493,7 +581,10 @@
       <div class="num" id="counter"></div>
       <p id="reasonText"></p>
     </div>
-    <div class="progress"><span id="bar"></span></div>
+    <div class="progress">
+      <div class="track"><span id="bar"></span></div>
+      <i class="ride" id="ride">💗</i>
+    </div>
     <div class="reason-controls">
       <button class="round-btn" id="prevBtn" aria-label="Назад">←</button>
       <button class="round-btn" id="randBtn" aria-label="Случайная">🎲</button>
@@ -627,11 +718,20 @@
   ];
   const uniqueReasons = [...new Set(reasons.map(r => r.trim()))];
 
+  const isTouch = matchMedia("(hover: none)").matches;
+
+  /* ====== Заголовок: буквы появляются по одной ====== */
+  const titleEl = document.getElementById("title");
+  const titleText = titleEl.textContent;
+  titleEl.innerHTML = [...titleText].map((c, i) =>
+    `<span class="ltr" style="animation-delay:${0.3 + i * 0.12}s">${c}</span>`
+  ).join("");
+
   /* ====== Музыка ====== */
   const bgm = document.getElementById("bgm");
   const musicBtn = document.getElementById("musicBtn");
   let musicOn = false;
-  bgm.volume = 0.25;
+  bgm.volume = 0.5;
   bgm.addEventListener("error", () => { musicBtn.hidden = true; });
   function startMusic() {
     bgm.play().then(() => {
@@ -684,7 +784,7 @@
   }
   setTimeout(typeHero, 4800);
 
-  /* ====== Сердечки в боковых частях (поднимаются постоянно) ====== */
+  /* ====== Сердечки в боковых частях (только компьютер) ====== */
   const sideSymbols = ["💗", "💕", "✨", "💖", "🌸"];
   function spawnSideHeart() {
     document.querySelectorAll(".side").forEach(side => {
@@ -698,7 +798,7 @@
       setTimeout(() => el.remove(), d * 1000);
     });
   }
-  setInterval(spawnSideHeart, 1100);
+  if (!isTouch) setInterval(spawnSideHeart, 1100);
 
   /* ====== Фон: звёзды, боке, летящие сердечки, взрывы ====== */
   const cvs = document.getElementById("fx");
@@ -711,13 +811,14 @@
   function resize() {
     W = cvs.width = innerWidth;
     H = cvs.height = innerHeight;
-    stars = Array.from({ length: Math.round(W * H / 4500) }, () => ({
+    const starCount = isTouch ? Math.round(W * H / 14000) : Math.round(W * H / 4500);
+    stars = Array.from({ length: starCount }, () => ({
       x: Math.random() * W, y: Math.random() * H,
       r: Math.random() * 1.5 + 0.3,
       p: Math.random() * Math.PI * 2,
       s: 0.01 + Math.random() * 0.03
     }));
-    bokeh = Array.from({ length: 14 }, () => ({
+    bokeh = Array.from({ length: isTouch ? 6 : 14 }, () => ({
       x: Math.random() * W, y: Math.random() * H,
       r: 70 + Math.random() * 140,
       vx: (Math.random() - 0.5) * 0.18,
@@ -739,7 +840,6 @@
     ctx.fill();
   }
 
-  const isSmall = () => innerWidth < 600;
   setInterval(() => {
     rising.push({
       x: Math.random() * W, y: H + 30,
@@ -749,9 +849,10 @@
       c: palette[Math.floor(Math.random() * palette.length)],
       a: 0.45 + Math.random() * 0.45
     });
-  }, isSmall() ? 500 : 280);
+  }, isTouch ? 700 : 280);
 
   function burst(x, y, n = 40) {
+    if (isTouch) n = Math.round(n * 0.6);
     for (let i = 0; i < n; i++) {
       const a = Math.random() * Math.PI * 2;
       const s = 2 + Math.random() * 8;
@@ -821,11 +922,10 @@
 
   /* ====== Свечение и след из сердечек за курсором (компьютер) ====== */
   const glow = document.getElementById("glow");
-  const canTrail = matchMedia("(hover: hover)").matches;
   let lastTrail = 0;
   addEventListener("mousemove", e => {
     glow.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
-    if (!canTrail) return;
+    if (isTouch) return;
     const now = performance.now();
     if (now - lastTrail < 70) return;
     lastTrail = now;
@@ -838,19 +938,21 @@
     setTimeout(() => t.remove(), 900);
   });
 
-  /* ====== Параллакс сердца при прокрутке ====== */
-  const heroStage = document.getElementById("heroStage");
-  let ticking = false;
-  addEventListener("scroll", () => {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(() => {
-      const y = Math.min(scrollY, innerHeight);
-      heroStage.style.transform = `translateY(${y * 0.25}px) scale(${1 - y / innerHeight * 0.15})`;
-      heroStage.style.opacity = 1 - y / (innerHeight * 0.9);
-      ticking = false;
-    });
-  }, { passive: true });
+  /* ====== Параллакс сердца при прокрутке (только компьютер) ====== */
+  if (!isTouch) {
+    const heroStage = document.getElementById("heroStage");
+    let ticking = false;
+    addEventListener("scroll", () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const y = Math.min(scrollY, innerHeight);
+        heroStage.style.transform = `translateY(${y * 0.25}px) scale(${1 - y / innerHeight * 0.15})`;
+        heroStage.style.opacity = 1 - y / (innerHeight * 0.9);
+        ticking = false;
+      });
+    }, { passive: true });
+  }
 
   /* ====== Большое сердце: клик = взрыв ====== */
   document.getElementById("bigHeart").addEventListener("click", e => {
@@ -863,8 +965,8 @@
   }, { threshold: 0.2 });
   document.querySelectorAll(".reveal").forEach(el => io.observe(el));
 
-  /* ====== Наклон полароидов за курсором (только на компьютере) ====== */
-  if (canTrail) {
+  /* ====== Наклон полароидов за курсором (только компьютер) ====== */
+  if (!isTouch) {
     document.querySelectorAll(".photo").forEach(card => {
       card.addEventListener("mousemove", e => {
         const r = card.getBoundingClientRect();
@@ -897,6 +999,7 @@
   const reasonText = document.getElementById("reasonText");
   const counter = document.getElementById("counter");
   const bar = document.getElementById("bar");
+  const ride = document.getElementById("ride");
   const card = document.getElementById("reasonCard");
   function showReason(i) {
     rc = (i + uniqueReasons.length) % uniqueReasons.length;
@@ -904,9 +1007,11 @@
     reasonText.style.transform = "translateY(12px) scale(.98)";
     reasonText.style.filter = "blur(4px)";
     setTimeout(() => {
+      const pct = (rc + 1) / uniqueReasons.length * 100;
       reasonText.textContent = uniqueReasons[rc];
       counter.textContent = `Причина ${rc + 1} из ${uniqueReasons.length}`;
-      bar.style.width = ((rc + 1) / uniqueReasons.length * 100) + "%";
+      bar.style.width = pct + "%";
+      ride.style.left = pct + "%";
       reasonText.style.opacity = 1;
       reasonText.style.transform = "none";
       reasonText.style.filter = "none";
@@ -936,7 +1041,7 @@
   /* ====== Финал: ripple, взрыв и печатающаяся надпись ====== */
   const surpriseBtn = document.getElementById("surpriseBtn");
   const secondMsg = document.getElementById("secondMsg");
-  const finalText = "Я люблю тебя сегодня завтра и навсегда 💕";
+  const finalText = "Я люблю тебя больше, чем могу выразить 💕";
   let fi = 0;
   function typeFinal() {
     if (fi <= finalText.length) {

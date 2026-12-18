@@ -436,6 +436,30 @@
     text-shadow: 0 0 20px rgba(255,45,110,.8);
   }
 
+  /* ---------- Вишлист ---------- */
+  .wishlist { gap: 6px; }
+  .wish-hint {
+    max-width: 460px; text-align: center; font-size: 1.3rem;
+    opacity: .8; margin-bottom: 28px; line-height: 1.35;
+  }
+  .wish-form {
+    width: min(92vw, 520px); display: flex; flex-direction: column; gap: 16px; align-items: center;
+  }
+  #wishInput {
+    width: 100%; padding: 18px 22px; border-radius: 22px;
+    background: rgba(255,255,255,.06); border: 1px solid var(--glass-border);
+    color: var(--cream); font: inherit; font-size: 1.3rem; resize: vertical;
+    outline: none; transition: border-color .3s, box-shadow .3s;
+  }
+  #wishInput::placeholder { color: var(--blush); opacity: .6; }
+  #wishInput:focus {
+    border-color: var(--pink); box-shadow: 0 0 24px rgba(255,45,110,.35);
+  }
+  .wish-status {
+    min-height: 1.4em; font-size: 1.2rem; color: var(--rose); text-align: center;
+  }
+  #wishSend:disabled { opacity: .6; cursor: default; }
+
   footer {
     padding: 30px; opacity: .5; font-size: 1.1rem; text-align: center;
     position: relative; z-index: 3;
@@ -604,6 +628,18 @@
   </div>
 </section>
 
+<!-- Вишлист -->
+<section class="wishlist" id="wishlist">
+  <p class="eyebrow reveal">что ты хочешь</p>
+  <h2 class="reveal">Мой вишлист</h2>
+  <p class="wish-hint reveal">Напиши здесь всё, что хочешь: место, подарок, песню, мечту. Я увижу.</p>
+  <form id="wishForm" class="wish-form reveal">
+    <textarea id="wishInput" placeholder="Я бы хотела..." maxlength="500" rows="4"></textarea>
+    <button type="submit" id="wishSend" class="ripple-btn">Отправить 💌</button>
+    <p id="wishStatus" class="wish-status"></p>
+  </form>
+</section>
+
 <footer>сделано с любовью 💕</footer>
 
 <!-- Лайтбокс -->
@@ -664,7 +700,7 @@
     "За то, что рядом с тобой я становлюсь спокойнее",
     "За твои планы, в которых есть место для нас",
     "За то, как ты любишь всё красивое",
-    "За то, что моггаешь меня",
+    "За то, что ты умеешь поддерживать меня",
     "За твоё терпение со мной",
     "За то, как ты слушаешь музыку и подпеваешь",
     "За то, что ты дарила мне подарки",
@@ -1041,7 +1077,7 @@
   /* ====== Финал: ripple, взрыв и печатающаяся надпись ====== */
   const surpriseBtn = document.getElementById("surpriseBtn");
   const secondMsg = document.getElementById("secondMsg");
-  const finalText = "я люблю тебя сегодня,завтра и навсегда 💕";
+  const finalText = "Я люблю тебя сегодня,завтра и навсегда 💕";
   let fi = 0;
   function typeFinal() {
     if (fi <= finalText.length) {
@@ -1068,6 +1104,38 @@
         innerHeight * 0.15 + Math.random() * innerHeight * 0.6,
         45
       ), k * 220);
+    }
+  });
+
+  /* ====== Вишлист: отправка в Google Таблицу ====== */
+  const WISH_URL = "https://script.google.com/macros/s/AKfycbx0kUgPZ5LWd0LgsjrUFGpXwPi_2owYpGDbV4Zrqc74kT2RYjgHo2rsl6dtjhvXD1o8/exec";
+  const wishForm = document.getElementById("wishForm");
+  const wishInput = document.getElementById("wishInput");
+  const wishStatus = document.getElementById("wishStatus");
+  const wishSend = document.getElementById("wishSend");
+
+  wishForm.addEventListener("submit", async e => {
+    e.preventDefault();
+    const text = wishInput.value.trim();
+    if (!text) return;
+
+    wishSend.disabled = true;
+    wishStatus.textContent = "Отправляю...";
+
+    try {
+      // no-cors нужен, чтобы Google не блокировал запрос с сайта
+      await fetch(WISH_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify({ wish: text })
+      });
+      wishStatus.textContent = "Желание отправлено 💖";
+      wishInput.value = "";
+    } catch (err) {
+      wishStatus.textContent = "Не получилось отправить, проверь интернет и попробуй ещё раз";
+    } finally {
+      wishSend.disabled = false;
     }
   });
 </script>
